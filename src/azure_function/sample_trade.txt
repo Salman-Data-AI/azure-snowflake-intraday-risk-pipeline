@@ -1,0 +1,25 @@
+{
+  "messageType": "TradeExecution",
+  "messageId": "TRADE-20260823-98765",
+  "sourceSystem": "INTERNAL_TRADE_CAPTURE",
+  "sentTime": "2026-08-23T14:32:17.456Z",
+  "payload": {
+    "trade": {
+      "tradeId": "T-00123456-20260823",
+      "tradePrice": 82.47,
+      "tradeQuantity": 25,
+      "side": "BUY",
+      "updateAction": "NEW"
+    },
+    "instrument": {
+      "instrumentId": "CLV26",
+      "symbol": "CL",
+      "contractSize": 1000
+    },
+    "execution": {
+      "executionTimestamp": "2026-08-23T14:32:17.000Z",
+      "bookId": "DESK_01",
+      "traderId": "TRADER_42"
+    }
+  }
+}

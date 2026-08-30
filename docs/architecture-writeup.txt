@@ -1,0 +1,99 @@
+                        INTRADAY / SPEED PATH
+
+ Trading / ETRM / trade-capture platform
+                |
+                v
+     Internal incremental trade API
+                |
+                v
+       Timer-triggered Azure Function
+       - active only in configured US trading window
+       - no market-closed/off-hours invocations
+       - reads Azure-storage checkpoint
+       - pulls new/modified trades
+       - lands raw JSON
+       - advances checkpoint after success
+                |
+                v
+           ADLS Gen2  <---- durable raw/replay layer
+                |
+         Azure Event Grid
+                |
+                v
+       Azure Storage Queue
+                |
+                v
+   Snowflake notification integration
+                |
+                v
+             Snowpipe
+                |
+                v
+     +-------------------------+
+     | Snowflake Bronze        |
+     | raw JSON / VARIANT      |
+     +------------+------------+
+                  |
+                Stream
+                  |
+  Triggered Task — SYSTEM$STREAM_HAS_DATA(...)
+                  |
+                  v
+     +-------------------------+
+     | Snowflake Silver        |
+     | typed / validated       |
+     | business-key idempotency|
+     +------------+------------+
+                  |
+                Stream
+                  |
+  Triggered Task — SYSTEM$STREAM_HAS_DATA(...)
+                  |
+                  v
+     +-------------------------+
+     | Intraday Gold           |
+     | trading activity        |
+     | provisional risk view   |
+     +------------+------------+
+                  |
+                  +<---- intraday market/reference prices
+                  |
+                  v
+       Dynamic Tables / marts
+       target freshness ~5 min
+                  |
+                  v
+              Power BI
+        intraday risk & P&L view
+
+
+                    AUTHORITATIVE EOD / BATCH PATH
+
+ ZEMA market data -----+
+ EOD trade logs -------+
+ Inventory ------------+
+ Production / actual --+
+ Freeze files ---------+----> Azure Databricks
+ Reference data -------+       Bronze / Silver / Gold
+ Other adjustments ----+               |
+                                        v
+                             Canonical trading models
+                                        |
+                          +-------------+--------------+
+                          |                            |
+                          v                            v
+                    P&L data product            Position data product
+                          |                            |
+                          +-------------+--------------+
+                                        |
+                                  EOD controls /
+                                  reconciliation
+                                        |
+                                        v
+                              Sync/publish to Snowflake
+                           common enterprise serving layer
+                                        |
+                                        v
+                                      Power BI
+                                  / downstream users
+                                  

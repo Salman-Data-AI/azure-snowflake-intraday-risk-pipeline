@@ -1,0 +1,15 @@
+definition_version: 2
+
+env:
+  database: INTRADAY_RISK
+  warehouse: WH_INTRADAY_RISK
+
+  # Azure landing configuration
+  azure_tenant_id: "<AZURE_TENANT_ID>"
+  storage_account: "<STORAGE_ACCOUNT>"
+  landing_container: "<CONTAINER>"
+  queue_name: "<QUEUE_NAME>"
+
+  # Logical paths
+  landing_path: "trade-events/landing/"
+  
