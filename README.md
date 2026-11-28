@@ -12,6 +12,8 @@ The design separates the **intraday speed path** from the **authoritative end-of
 
 This repository contains synthetic, personal sample code. It does not contain employer code, production credentials or proprietary trading data.
 
+![Cover diagram](https://github.com/Salman-Data-AI/azure-snowflake-intraday-risk-pipeline/blob/01e72765a4ab0268595cdd1f7b7caa5f9de14014/docs/Azure%E2%80%93Snowflake%20Risk%20Pipeline%20Cover%20Page.png)
+
 ## Business problem
 
 Trading and risk teams need visibility into execution activity and changing exposures throughout the trading day, without waiting for the official EOD calculation. Repeated full extracts and batch recomputation can increase latency and compute costs. Conversely, intraday estimates alone cannot substitute for authoritative positions or official P&L.
@@ -20,36 +22,13 @@ The architecture addresses these competing needs with incremental ingestion, cha
 
 ## Architecture
 
-![Architecture diagram](docs/architecture-diagram.png)
+![Architecture diagram](https://github.com/Salman-Data-AI/azure-snowflake-intraday-risk-pipeline/blob/01e72765a4ab0268595cdd1f7b7caa5f9de14014/docs/Azure%E2%80%93Snowflake%20Intraday%20Risk%20Pipeline%20Architecture%20Diagram.png)
 
 See the [architecture write-up](docs/architecture-writeup.txt) for the detailed processing flow.
 
 ### 1. Intraday speed path
 
-```mermaid
-flowchart TD
-    A[Trading / ETRM platform] --> B[Incremental Trade API]
-    B --> C[Timer-triggered Azure Function]
-    C <--> W[Azure Storage checkpoint]
-    C --> D[ADLS Gen2: raw JSON]
-    D --> E[Azure Event Grid]
-    E --> F[Azure Storage Queue]
-    F --> G[Snowflake notification integration]
-    G --> H[Snowpipe auto-ingest]
-    D -. External stage .-> H
-    H --> I[Bronze: RAW / VARIANT]
-    I --> J[Append-only Stream]
-    J --> K[Triggered Task + MERGE]
-    K --> L[Silver: validated trades]
-    L --> M[Standard Stream]
-    M --> N[Triggered Task + MERGE]
-    N --> O[Gold: intraday trade activity]
-    P[Product master] --> N
-    O --> Q[Dynamic Tables]
-    X[Market prices] --> Q
-    Q --> R[Serving views]
-    R --> S[Power BI]
-```
+![Near-Real-Time Architecture diagram](https://github.com/Salman-Data-AI/azure-snowflake-intraday-risk-pipeline/blob/a23a27e82b9bfdc4b0fb8fb41e18884e882e177e/docs/Near-Real-Time%20Risk%20Pipeline%20Architecture%20Diagram.png)
 
 - **Extraction:** A configurable timer-triggered Azure Function retrieves new and modified trades through a paginated API using Azure identity credentials. The intended schedule is restricted to the configured trading window.
 - **Checkpointing:** A persisted watermark, frozen extraction upper bound and one-minute overlap reduce boundary-related data loss. The checkpoint advances after successful raw landing; empty intervals advance only under the documented source-completeness assumption.
@@ -60,23 +39,7 @@ flowchart TD
 
 ### 2. Authoritative EOD batch path
 
-```mermaid
-flowchart TD
-    A[ZEMA market data / EOD trades] --> D[Azure Databricks]
-    B[Inventory / production / actuals] --> D
-    C[Freeze files / reference data / adjustments] --> D
-    D --> E[Bronze / Silver / Gold]
-    E --> F[Canonical trading models]
-    F --> G[Official P&L data product]
-    F --> H[Official position data product]
-    G --> I[EOD controls and reconciliation]
-    H --> I
-    I --> J[Publish to Snowflake]
-    J --> K[Power BI / downstream consumers]
-    L[Intraday trade activity] --> M[Intraday vs EOD reconciliation]
-    J --> M
-    M --> N[Reconciliation status view]
-```
+![Authoritative EOD Batch Data Pipeline Diagram](https://github.com/Salman-Data-AI/azure-snowflake-intraday-risk-pipeline/blob/a23a27e82b9bfdc4b0fb8fb41e18884e882e177e/docs/Authoritative%20EOD%20Batch%20Data%20Pipeline%20Diagram.png)
 
 The EOD path incorporates broader business inputs and produces authoritative positions and P&L. Snowflake acts as the common serving layer. The Databricks implementation and EOD publishing integration are architectural scope, not fully implemented in this repository.
 
