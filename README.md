@@ -138,7 +138,7 @@ This is a reference implementation, not a turnkey deployment package.
    | `INITIAL_WATERMARK` | Approved bootstrap timestamp |
 
 4. Populate environment-specific placeholders in `snowflake.yml` and render the templated integration SQL. Configure Azure consent and storage/queue permissions for the Snowflake integrations.
-5. Review `snowflake/deploy_all.sql` as the intended deployment order. The script references a history-table DDL file not currently included; resolve that reference before execution. Validate role privileges, integration settings and task activation.
+5. Review `snowflake/deploy_all.sql` as the intended deployment order. Validate role privileges, integration settings and task activation.
 6. Supply compatible trade payloads, product reference data, market prices and EOD summaries. Verify ingestion, transformations, serving views and reconciliation before connecting a BI consumer.
 
 See [Snowflake implementation notes](snowflake/README.md).

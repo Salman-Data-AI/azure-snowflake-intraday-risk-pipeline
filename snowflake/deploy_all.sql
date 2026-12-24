@@ -1,6 +1,7 @@
 !source 00_setup.sql;
 
 !source security/roles.sql;
+USE ROLE ACCOUNTADMIN;
 
 !source integrations/file_format.sql;
 !source integrations/storage_integration.sql;
@@ -33,3 +34,4 @@
 !source views/vw_reconciliation_status.sql;
 
 !source security/grants.sql;
+GRANT SELECT ON ALL DYNAMIC TABLES IN SCHEMA INTRADAY_RISK.SILVER TO ROLE RISK_PIPELINE_ROLE;
